@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import dev.local.still.data.Permissions
 import dev.local.still.domain.AppEntry
 import dev.local.still.domain.AppFilter
+import dev.local.still.domain.ThemeId
 
 @Composable
 fun SettingsScreen(vm: LauncherViewModel, resumeTick: Int) {
@@ -40,18 +41,24 @@ fun SettingsScreen(vm: LauncherViewModel, resumeTick: Int) {
     val sorted = remember(apps) { AppFilter.filter(apps, "", emptySet()) }
 
     LazyColumn(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 32.dp)) {
-        item { Text("Settings", fontSize = 32.sp, fontWeight = FontWeight.Thin, modifier = Modifier.padding(top = 24.dp)) }
+        item { Text("Settings", fontSize = 32.sp, fontWeight = LocalLook.current.clockWeight, modifier = Modifier.padding(top = 24.dp)) }
+
+        item { Header("Theme") }
+        items(ThemeId.entries, key = { "theme${it.id}" }) { t ->
+            val on = t == s.theme
+            TextItem("${if (on) "●" else "○"}  ${t.title}", color = if (on) Ink else Dim) { vm.edit { setTheme(t) } }
+        }
 
         item { Header("Permissions") }
         item {
-            TextItem("${mark(isHome)}  Default home app", color = if (isHome) Dim else androidx.compose.ui.graphics.Color.White) {
+            TextItem("${mark(isHome)}  Default home app", color = if (isHome) Dim else Ink) {
                 val rm = ctx.getSystemService(RoleManager::class.java)
                 runCatching { (ctx as android.app.Activity).startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), 1) }
                     .onFailure { open(AndroidSettings.ACTION_HOME_SETTINGS) }
             }
         }
-        item { TextItem("${mark(usage)}  Usage access (for time limits)", color = if (usage) Dim else androidx.compose.ui.graphics.Color.White) { open(AndroidSettings.ACTION_USAGE_ACCESS_SETTINGS) } }
-        item { TextItem("${mark(notif)}  Notification access (for filter)", color = if (notif) Dim else androidx.compose.ui.graphics.Color.White) { open(AndroidSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS) } }
+        item { TextItem("${mark(usage)}  Usage access (for time limits)", color = if (usage) Dim else Ink) { open(AndroidSettings.ACTION_USAGE_ACCESS_SETTINGS) } }
+        item { TextItem("${mark(notif)}  Notification access (for filter)", color = if (notif) Dim else Ink) { open(AndroidSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS) } }
 
         item { Header("Home apps") }
         if (s.favorites.isEmpty()) item { Text("None yet. Long-press an app in the list → Add to home.", color = Faint) }
@@ -88,7 +95,7 @@ fun SettingsScreen(vm: LauncherViewModel, resumeTick: Int) {
         item { Text("Allowed apps (tap to toggle):", color = Faint, modifier = Modifier.padding(top = 8.dp)) }
         items(sorted, key = { "allow${it.packageName}" }) { app ->
             val on = app.packageName in s.allowlist
-            TextItem("${if (on) "✓" else "  "}  ${app.label}", size = 18.sp, color = if (on) androidx.compose.ui.graphics.Color.White else Faint) {
+            TextItem("${if (on) "✓" else "  "}  ${app.label}", size = 18.sp, color = if (on) Ink else Faint) {
                 vm.edit { toggleAllowed(app.packageName) }
             }
         }

@@ -44,18 +44,19 @@ fun AppListScreen(vm: LauncherViewModel) {
     var menuFor by remember { mutableStateOf<String?>(null) }
     var limitFor by remember { mutableStateOf<AppEntry?>(null) }
     val focus = remember { FocusRequester() }
+    val look = LocalLook.current
     val shown = remember(apps, query, s.hidden) { AppFilter.filter(apps, query, s.hidden) }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(horizontal = 32.dp)) {
         Box(Modifier.padding(top = 24.dp, bottom = 12.dp)) {
-            if (query.isEmpty()) Text("search", color = Faint, fontSize = 24.sp, fontWeight = FontWeight.Light)
+            if (query.isEmpty()) Text(look.searchHint, color = Faint, fontSize = 24.sp, fontWeight = look.bodyWeight)
             BasicTextField(
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
-                textStyle = TextStyle(color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Light),
-                cursorBrush = SolidColor(Color.White),
+                textStyle = TextStyle(color = Ink, fontSize = 24.sp, fontWeight = look.bodyWeight, fontFamily = look.font, letterSpacing = look.letterSpacing),
+                cursorBrush = SolidColor(Ink),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { shown.firstOrNull()?.let { vm.requestOpen(it.packageName) } }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
@@ -69,9 +70,9 @@ fun AppListScreen(vm: LauncherViewModel) {
                         s.limits[app.packageName]?.let { add("${it}m/day") }
                     }
                     TextItem(
-                        app.label + if (tags.isEmpty()) "" else "  · " + tags.joinToString(" · "),
+                        look.label(app.label) + if (tags.isEmpty()) "" else "  · " + tags.joinToString(" · "),
                         size = 22.sp,
-                        color = if (app.packageName in s.hidden) Dim else Color.White,
+                        color = if (app.packageName in s.hidden) Dim else Ink,
                         onLongClick = { menuFor = app.packageName },
                     ) { vm.requestOpen(app.packageName) }
                     DropdownMenu(expanded = menuFor == app.packageName, onDismissRequest = { menuFor = null }) {

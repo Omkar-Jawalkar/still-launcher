@@ -6,6 +6,9 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -47,7 +50,8 @@ fun HomeScreen(vm: LauncherViewModel) {
         settings.favorites.filter { it in installed }
     }
     val timeFmt = remember(timePattern) { SimpleDateFormat(timePattern, Locale.getDefault()) }
-    val dateFmt = remember { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()) }
+    val look = LocalLook.current
+    val dateFmt = remember(look) { SimpleDateFormat(look.datePattern, look.dateLocale ?: Locale.getDefault()) }
 
     Column(
         Modifier
@@ -64,10 +68,10 @@ fun HomeScreen(vm: LauncherViewModel) {
             .padding(horizontal = 32.dp),
     ) {
         Spacer(Modifier.height(40.dp))
-        TextItem(timeFmt.format(Date(now)), size = 72.sp, weight = FontWeight.Thin) {
+        Clock(timeFmt.format(Date(now)), look.cursor) {
             runCatching { ctx.startActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
-        Text(dateFmt.format(Date(now)), color = Dim, fontSize = 18.sp)
+        Text(dateFmt.format(Date(now)), color = if (look.accent != look.ink) Accent else Dim, fontSize = 18.sp)
         if (held.isNotEmpty()) {
             TextItem("${held.size} held notification${if (held.size == 1) "" else "s"}", size = 16.sp, color = Dim) {
                 vm.screen = Screen.Held
@@ -77,10 +81,19 @@ fun HomeScreen(vm: LauncherViewModel) {
         if (favorites.isEmpty()) {
             Text("Long-press any app in the list\nto add it here.", color = Faint, fontSize = 16.sp)
         }
-        favorites.forEach { pkg -> TextItem(vm.label(pkg), size = 30.sp) { vm.requestOpen(pkg) } }
+        favorites.forEach { pkg -> TextItem(look.label(vm.label(pkg)), size = 30.sp) { vm.requestOpen(pkg) } }
         Spacer(Modifier.weight(1f))
         TextItem("all apps", size = 16.sp, color = Faint, modifier = Modifier.padding(bottom = 12.dp)) {
             vm.screen = Screen.Apps
         }
     }
+}
+
+/** The clock; owns the Hacker cursor blink so only this text redraws (twice a second), not the whole home screen. */
+@Composable
+private fun Clock(time: String, cursor: Boolean, onClick: () -> Unit) {
+    var on by remember { mutableStateOf(true) }
+    if (cursor) LaunchedEffect(Unit) { while (true) { delay(530); on = !on } }
+    val suffix = if (!cursor) "" else if (on) "_" else " "  // monospace: same width, no jitter
+    TextItem(time + suffix, size = 72.sp, weight = LocalLook.current.clockWeight, style = glowStyle(), onClick = onClick)
 }

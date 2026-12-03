@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import dev.local.still.domain.ThemeId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -18,6 +19,7 @@ data class Settings(
     val allowlist: Set<String> = emptySet(),
     val filterEnabled: Boolean = false,
     val grace: Map<String, Long> = emptyMap(),
+    val theme: ThemeId = ThemeId.DEFAULT,
 )
 
 class Prefs(context: Context) {
@@ -30,6 +32,7 @@ class Prefs(context: Context) {
         val allowlist = stringPreferencesKey("allowlist")
         val filterEnabled = booleanPreferencesKey("filter_enabled")
         val grace = stringPreferencesKey("grace")
+        val theme = stringPreferencesKey("theme")
     }
 
     val settings: Flow<Settings> = ds.data.map { p ->
@@ -40,6 +43,7 @@ class Prefs(context: Context) {
             allowlist = p.list(K.allowlist).toSet(),
             filterEnabled = p[K.filterEnabled] ?: false,
             grace = p.map(K.grace).mapValues { it.value.toLong() },
+            theme = ThemeId.from(p[K.theme]),
         )
     }
 
@@ -50,6 +54,7 @@ class Prefs(context: Context) {
     }
     suspend fun toggleHidden(pkg: String) = ds.edit { it.toggle(K.hidden, pkg) }
     suspend fun toggleAllowed(pkg: String) = ds.edit { it.toggle(K.allowlist, pkg) }
+    suspend fun setTheme(t: ThemeId) = ds.edit { it[K.theme] = t.id }
     suspend fun setFilterEnabled(on: Boolean) = ds.edit { it[K.filterEnabled] = on }
     suspend fun setLimit(pkg: String, minutes: Int?) = ds.edit {
         val m = it.map(K.limits).toMutableMap()

@@ -19,7 +19,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,13 +43,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     val held: StateFlow<List<HeldNotification>> =
         heldStore.items.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    private val labels: StateFlow<Map<String, String>> =
-        apps.map { list -> list.associate { it.packageName to it.label } }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+    // Label lookup derived from the *current* app list, so it can never lag behind it.
+    private var labelCache: Pair<List<AppEntry>, Map<String, String>>? = null
 
     var screen by mutableStateOf<Screen>(Screen.Home)
 
-    fun label(pkg: String) = labels.value[pkg] ?: pkg
+    fun label(pkg: String): String {
+        val list = apps.value
+        val cache = labelCache?.takeIf { it.first === list }
+            ?: (list to list.associate { it.packageName to it.label }).also { labelCache = it }
+        return cache.second[pkg] ?: pkg
+    }
 
     /** Entry point for every app open: applies the daily limit before launching. */
     fun requestOpen(pkg: String) {

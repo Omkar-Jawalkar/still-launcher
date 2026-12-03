@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,12 +24,13 @@ import kotlinx.coroutines.delay
 @Composable
 fun GateScreen(vm: LauncherViewModel, gate: Screen.Gate, openUsageSettings: () -> Unit) {
     val blocked = gate.decision is LimitDecision.Blocked
+    val look = LocalLook.current
     var wait by remember(gate) { mutableIntStateOf(if (blocked) 10 else 5) }
     LaunchedEffect(gate) { while (wait > 0) { delay(1000); wait-- } }
 
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(32.dp)) {
         Spacer(Modifier.weight(1f))
-        Text(if (blocked) "Limit reached." else "Breathe.", fontSize = 44.sp, fontWeight = FontWeight.Thin)
+        Text(if (blocked) look.blockTitle else look.pauseTitle, fontSize = 44.sp, fontWeight = look.clockWeight, color = if (blocked) Accent else Ink, style = LocalTextStyle.current.merge(glowStyle()))
         Spacer(Modifier.height(16.dp))
         when (val d = gate.decision) {
             is LimitDecision.Blocked -> Text("${gate.label}: ${d.usedMinutes} of ${d.limitMinutes} min used today.", color = Dim, fontSize = 18.sp)
@@ -38,7 +40,7 @@ fun GateScreen(vm: LauncherViewModel, gate: Screen.Gate, openUsageSettings: () -
             LimitDecision.Allow -> {}
         }
         Spacer(Modifier.height(40.dp))
-        Text(if (wait > 0) "$wait" else "", fontSize = 64.sp, fontWeight = FontWeight.Thin, color = Faint)
+        Text(if (wait > 0) "$wait" else "", fontSize = 64.sp, fontWeight = look.clockWeight, color = Faint)
         Spacer(Modifier.weight(1f))
         if (wait == 0) {
             if (blocked) TextItem("1 more minute", size = 20.sp, color = Dim) { vm.openOneMoreMinute(gate.pkg) }

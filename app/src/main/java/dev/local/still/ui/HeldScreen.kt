@@ -28,7 +28,7 @@ fun HeldScreen(vm: LauncherViewModel) {
     val fmt = SimpleDateFormat("EEE HH:mm", Locale.getDefault())
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 32.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 24.dp)) {
-            Text("Held", fontSize = 32.sp, fontWeight = FontWeight.Thin, modifier = Modifier.weight(1f))
+            Text("Held", fontSize = 32.sp, fontWeight = LocalLook.current.clockWeight, modifier = Modifier.weight(1f))
             if (held.isNotEmpty()) Text("clear all", color = Dim, fontSize = 16.sp,
                 modifier = Modifier.clickable { vm.clearHeld() }.padding(12.dp))
         }
