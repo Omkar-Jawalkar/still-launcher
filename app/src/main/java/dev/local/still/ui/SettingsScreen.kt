@@ -15,6 +15,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +36,8 @@ fun SettingsScreen(vm: LauncherViewModel, resumeTick: Int) {
     val s by vm.settings.collectAsState()
     val apps by vm.apps.collectAsState()
     var limitFor by remember { mutableStateOf<AppEntry?>(null) }
+    var lockStatus by remember(s.theme) { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     // Re-read permission state each time the activity resumes (user may have just granted one).
     val isHome = remember(resumeTick) { Permissions.isDefaultLauncher(ctx) }
     val usage = remember(resumeTick) { Permissions.hasUsageAccess(ctx) }
@@ -47,6 +53,16 @@ fun SettingsScreen(vm: LauncherViewModel, resumeTick: Int) {
         items(ThemeId.entries, key = { "theme${it.id}" }) { t ->
             val on = t == s.theme
             TextItem("${if (on) "●" else "○"}  ${t.title}", color = if (on) Ink else Dim) { vm.edit { setTheme(t) } }
+        }
+        item {
+            val look = LocalLook.current
+            TextItem(lockStatus ?: "Match lock screen to theme", size = 16.sp, color = Accent) {
+                lockStatus = "Setting lock screen…"
+                scope.launch {
+                    lockStatus = runCatching { withContext(Dispatchers.Default) { LockWallpaper.apply(ctx, look) } }
+                        .fold({ "✓ Lock screen set to ${look.id.title}" }, { "Couldn't set lock screen: ${it.message}" })
+                }
+            }
         }
 
         item { Header("Permissions") }
