@@ -15,6 +15,10 @@ Fewer icons, fewer notifications, fewer "just checking" moments.
 
 <br>
 
+<a href="https://github.com/Omkar-Jawalkar/still-launcher/blob/main/docs/video/still-intro.mp4"><img src="docs/images/video-poster.png" width="720" alt="Watch the 43-second intro video"></a>
+
+<br>
+
 | Default | Japanese | Techno | Hacker |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/images/home-default.png" width="190"> | <img src="docs/images/home-japanese.png" width="190"> | <img src="docs/images/home-techno.png" width="190"> | <img src="docs/images/home-hacker.png" width="190"> |
@@ -127,6 +131,11 @@ Design notes live in [`docs/superpowers/`](docs/superpowers).
 ## Contributing
 
 Issues and pull requests are welcome. Please keep the spirit of the app: monochrome, text-first, offline, and light on battery. Run `./gradlew testDebugUnitTest` before opening a PR.
+
+## Credits
+
+- Intro video music: "Sleepy Cat" by Alejandro Magaña, from [Mixkit](https://mixkit.co) ([Mixkit Stock Music Free License](https://mixkit.co/license/#musicFree)).
+- Intro video voice: [Kokoro](https://github.com/hexgrad/kokoro), an open-source text-to-speech model.
 
 ## License
 
