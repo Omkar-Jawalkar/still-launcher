@@ -12,16 +12,25 @@ android {
         minSdk = 29
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
+    }
+    // Release key comes from ~/.gradle/gradle.properties (never committed).
+    // Without it, release builds fall back to the debug key so anyone can still build.
+    val storeFilePath = providers.gradleProperty("STILL_STORE_FILE").orNull
+    signingConfigs {
+        if (storeFilePath != null) create("release") {
+            storeFile = file(storeFilePath)
+            storePassword = providers.gradleProperty("STILL_STORE_PASSWORD").get()
+            keyAlias = providers.gradleProperty("STILL_KEY_ALIAS").get()
+            keyPassword = providers.gradleProperty("STILL_KEY_PASSWORD").get()
+        }
     }
     buildTypes {
         release {
-            // Optimized build for daily use. Signed with the local debug key so it
-            // installs over the existing app without losing settings.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {
