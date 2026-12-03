@@ -42,8 +42,12 @@ fun HomeScreen(vm: LauncherViewModel) {
         while (true) { now = System.currentTimeMillis(); delay(60_000 - now % 60_000) }
     }
     val timePattern = if (DateFormat.is24HourFormat(ctx)) "HH:mm" else "h:mm"
-    val installed = apps.map { it.packageName }.toSet()
-    val favorites = settings.favorites.filter { it in installed }
+    val favorites = remember(apps, settings.favorites) {
+        val installed = apps.mapTo(HashSet()) { it.packageName }
+        settings.favorites.filter { it in installed }
+    }
+    val timeFmt = remember(timePattern) { SimpleDateFormat(timePattern, Locale.getDefault()) }
+    val dateFmt = remember { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()) }
 
     Column(
         Modifier
@@ -60,10 +64,10 @@ fun HomeScreen(vm: LauncherViewModel) {
             .padding(horizontal = 32.dp),
     ) {
         Spacer(Modifier.height(40.dp))
-        TextItem(SimpleDateFormat(timePattern, Locale.getDefault()).format(Date(now)), size = 72.sp, weight = FontWeight.Thin) {
+        TextItem(timeFmt.format(Date(now)), size = 72.sp, weight = FontWeight.Thin) {
             runCatching { ctx.startActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
-        Text(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date(now)), color = Dim, fontSize = 18.sp)
+        Text(dateFmt.format(Date(now)), color = Dim, fontSize = 18.sp)
         if (held.isNotEmpty()) {
             TextItem("${held.size} held notification${if (held.size == 1) "" else "s"}", size = 16.sp, color = Dim) {
                 vm.screen = Screen.Held
@@ -78,6 +82,5 @@ fun HomeScreen(vm: LauncherViewModel) {
         TextItem("all apps", size = 16.sp, color = Faint, modifier = Modifier.padding(bottom = 12.dp)) {
             vm.screen = Screen.Apps
         }
-        Text("", textAlign = TextAlign.Center)
     }
 }

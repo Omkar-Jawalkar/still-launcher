@@ -44,7 +44,7 @@ fun AppListScreen(vm: LauncherViewModel) {
     var menuFor by remember { mutableStateOf<String?>(null) }
     var limitFor by remember { mutableStateOf<AppEntry?>(null) }
     val focus = remember { FocusRequester() }
-    val shown = AppFilter.filter(apps, query, s.hidden)
+    val shown = remember(apps, query, s.hidden) { AppFilter.filter(apps, query, s.hidden) }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(horizontal = 32.dp)) {

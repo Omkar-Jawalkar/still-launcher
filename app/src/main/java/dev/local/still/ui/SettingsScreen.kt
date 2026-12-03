@@ -37,7 +37,7 @@ fun SettingsScreen(vm: LauncherViewModel, resumeTick: Int) {
     val notif = remember(resumeTick) { Permissions.hasNotificationAccess(ctx) }
     fun open(action: String) = ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     fun mark(on: Boolean) = if (on) "✓" else "✗"
-    val sorted = AppFilter.filter(apps, "", emptySet())
+    val sorted = remember(apps) { AppFilter.filter(apps, "", emptySet()) }
 
     LazyColumn(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 32.dp)) {
         item { Text("Settings", fontSize = 32.sp, fontWeight = FontWeight.Thin, modifier = Modifier.padding(top = 24.dp)) }

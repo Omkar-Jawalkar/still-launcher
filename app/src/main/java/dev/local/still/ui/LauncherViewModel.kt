@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -43,13 +44,23 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     val held: StateFlow<List<HeldNotification>> =
         heldStore.items.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    private val labels: StateFlow<Map<String, String>> =
+        apps.map { list -> list.associate { it.packageName to it.label } }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
     var screen by mutableStateOf<Screen>(Screen.Home)
 
-    fun label(pkg: String) = apps.value.firstOrNull { it.packageName == pkg }?.label ?: pkg
+    fun label(pkg: String) = labels.value[pkg] ?: pkg
 
     /** Entry point for every app open: applies the daily limit before launching. */
-    fun requestOpen(pkg: String) = viewModelScope.launch {
+    fun requestOpen(pkg: String) {
         val s = settings.value
+        // Fast path: no limit means no usage query, launch immediately on this frame.
+        if ((s.limits[pkg] ?: 0) <= 0) return launchNow(pkg)
+        viewModelScope.launch { gate(pkg, s) }
+    }
+
+    private suspend fun gate(pkg: String, s: Settings) {
         val used = withContext(Dispatchers.IO) { usage.usedTodayMs(pkg) }
         when (val d = LimitPolicy.decide(s.limits[pkg], used, s.grace[pkg] ?: 0, System.currentTimeMillis())) {
             LimitDecision.Allow -> launchNow(pkg)

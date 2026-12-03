@@ -5,8 +5,8 @@ Text-only Android home screen: clock, favorites, searchable app list, per-app da
 ## Build + install (phone on USB, USB debugging on)
 ```
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
 ## Use

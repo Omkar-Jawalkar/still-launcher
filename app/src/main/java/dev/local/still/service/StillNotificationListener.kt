@@ -1,6 +1,7 @@
 package dev.local.still.service
 
 import android.app.Notification
+import android.content.ComponentName
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import dev.local.still.data.HeldNotification
@@ -27,6 +28,12 @@ class StillNotificationListener : NotificationListenerService() {
     }
 
     override fun onDestroy() { scope.cancel(); super.onDestroy() }
+
+    /** Aggressive OEM battery managers can unbind us; ask the system to bind again. */
+    override fun onListenerDisconnected() {
+        super.onListenerDisconnected()
+        requestRebind(ComponentName(this, StillNotificationListener::class.java))
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val n = sbn.notification
