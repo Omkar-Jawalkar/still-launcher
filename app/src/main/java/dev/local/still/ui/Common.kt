@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -64,7 +64,7 @@ val Looks: Map<ThemeId, Look> = mapOf(
         accent = Color(0xFFB7282E), surface = Color(0xFFE9E2D5), light = true, font = FontFamily.Serif,
         clockWeight = FontWeight.Light, bodyWeight = FontWeight.Normal, letterSpacing = 1.sp,
         datePattern = "M月d日 EEEE", dateLocale = java.util.Locale.JAPAN,
-        searchHint = "search · 検索", pauseTitle = "一息。 Breathe.", blockTitle = "止。 Enough for today.",
+        searchHint = "search · 検索", pauseTitle = "一息。\nBreathe.", blockTitle = "止。\nEnough.",
     ),
     // Dark indigo, neon cyan with a magenta accent, wide uppercase type, soft glow on the clock.
     ThemeId.TECHNO to Look(
@@ -81,7 +81,7 @@ val Looks: Map<ThemeId, Look> = mapOf(
         accent = Color(0xFF39FF6A), surface = Color(0xFF041A0A), light = false, font = FontFamily.Monospace,
         clockWeight = FontWeight.Normal, bodyWeight = FontWeight.Normal, letterSpacing = 0.sp,
         datePattern = "yyyy-MM-dd EEE", dateLocale = java.util.Locale.US,
-        searchHint = "$ find _", pauseTitle = "> sleep 5", blockTitle = "> ACCESS DENIED", cursor = true,
+        searchHint = "$ find _", pauseTitle = "> sleep 5", blockTitle = "> DENIED_", cursor = true,
         label = { "> " + it.lowercase() },
     ),
 )
@@ -103,7 +103,11 @@ fun StillTheme(look: Look, content: @Composable () -> Unit) {
             onBackground = look.ink, onSurface = look.ink, surfaceContainer = look.surface)
     MaterialTheme(colorScheme = scheme) {
         CompositionLocalProvider(LocalLook provides look, LocalContentColor provides look.ink) {
-            ProvideTextStyle(TextStyle(fontFamily = look.font, letterSpacing = look.letterSpacing, color = look.ink), content)
+            // Replace (not merge) Material's body style: its fixed 24sp lineHeight made wrapped large text overlap.
+            CompositionLocalProvider(
+                LocalTextStyle provides TextStyle(fontFamily = look.font, letterSpacing = look.letterSpacing, color = look.ink),
+                content = content,
+            )
         }
     }
 }
@@ -132,7 +136,7 @@ fun TextItem(
     fontSize = size,
     fontWeight = weight,
     color = color,
-    style = androidx.compose.material3.LocalTextStyle.current.merge(style),
+    style = LocalTextStyle.current.merge(style),
     modifier = modifier
         .fillMaxWidth()
         .then(
